@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.14.0](https://github.com/altad3005/ardoise/compare/ardoise-v0.13.0...ardoise-v0.14.0) (2026-12-10)
+
+
+### Features
+
+* **management:** add treasury settings use cases ([831331b](https://github.com/altad3005/ardoise/commit/831331bc0b9339f53e8a19ab119c42777b35b377))
+* **management:** expose treasury settings over HTTP ([2a18d3b](https://github.com/altad3005/ardoise/commit/2a18d3b2188b02e2c5822d997a9a011fe6b47c70))
+* **types:** add treasury settings schema ([99b3c75](https://github.com/altad3005/ardoise/commit/99b3c75064863853a58e4f6fbbca763d6bbcf024))
+* **web:** configure treasury settings ([440df79](https://github.com/altad3005/ardoise/commit/440df79b3e0f6c4f9da11d88184d38cec7fde997))
+
+
+### Bug Fixes
+
+* **web:** shorten the settings navigation label for mobile ([c0d2250](https://github.com/altad3005/ardoise/commit/c0d225063a4ef1f97ee836052d1e7de6233fb6b1))
+
 ## [0.13.0](https://github.com/altad3005/ardoise/compare/ardoise-v0.12.0...ardoise-v0.13.0) (2026-11-12)
 
 
