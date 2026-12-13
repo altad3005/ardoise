@@ -6,7 +6,7 @@ import {
   type AccountWithBalance,
 } from '../domain/account.js';
 import { AccountRepository } from '../domain/account.repository.js';
-import { rethrowUniqueViolation } from './unique-violation.js';
+import { rethrowUniqueViolation } from '../../database/unique-violation.js';
 
 @Injectable()
 export class PrismaAccountRepository extends AccountRepository {

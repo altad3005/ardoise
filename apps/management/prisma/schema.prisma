@@ -60,19 +60,61 @@ model Packaging {
 }
 
 model SaleItem {
-  id               String   @id @db.Uuid
-  associationId    String   @map("association_id") @db.Uuid
-  productId        String?  @map("product_id") @db.Uuid
+  id               String            @id @db.Uuid
+  associationId    String            @map("association_id") @db.Uuid
+  productId        String?           @map("product_id") @db.Uuid
   name             String
-  consumedQuantity Decimal? @map("consumed_quantity") @db.Decimal(12, 4)
-  basePriceCents   Int?     @map("base_price_cents")
-  isActive         Boolean  @map("is_active")
-  menuPosition     Int?     @map("menu_position")
-  product          Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  consumedQuantity Decimal?          @map("consumed_quantity") @db.Decimal(12, 4)
+  basePriceCents   Int?              @map("base_price_cents")
+  isActive         Boolean           @map("is_active")
+  menuPosition     Int?              @map("menu_position")
+  product          Product?          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  eveningMenuItems EveningMenuItem[]
 
   @@unique([associationId, menuPosition])
   @@index([associationId])
   @@map("sale_items")
+  @@schema("bar")
+}
+
+enum EveningStatus {
+  OPEN
+  CLOSED
+
+  @@schema("bar")
+}
+
+// The "evenings_open_cash_account_key" partial unique index (one open evening per cash account)
+// only exists in the SQL migration: Prisma cannot describe it here.
+model Evening {
+  id                String            @id @db.Uuid
+  associationId     String            @map("association_id") @db.Uuid
+  name              String
+  date              DateTime          @db.Date
+  projectId         String            @map("project_id") @db.Uuid
+  cashAccountId     String            @map("cash_account_id") @db.Uuid
+  openingFloatCents Int               @map("opening_float_cents")
+  status            EveningStatus
+  openedAt          DateTime          @map("opened_at") @db.Timestamptz(3)
+  menuItems         EveningMenuItem[]
+
+  @@index([associationId, status])
+  @@map("evenings")
+  @@schema("bar")
+}
+
+model EveningMenuItem {
+  eveningId  String   @map("evening_id") @db.Uuid
+  saleItemId String   @map("sale_item_id") @db.Uuid
+  priceCents Int      @map("price_cents")
+  position   Int
+  evening    Evening  @relation(fields: [eveningId], references: [id], onDelete: Cascade)
+  saleItem   SaleItem @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+
+  @@id([eveningId, saleItemId])
+  @@unique([eveningId, position])
+  @@index([saleItemId])
+  @@map("evening_menu_items")
   @@schema("bar")
 }
 
