@@ -8,7 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { ApiError } from '../api/api-error.ts';
 import { toFieldErrors } from '../forms/field-errors.ts';
-import { formatQuantity } from '../forms/number-format.ts';
+import { formatQuantity, toPriceInput } from '../forms/number-format.ts';
 import { parsePriceInCents, parseQuantity } from '../forms/number-input.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
@@ -44,7 +44,7 @@ export function SaleItemForm({
     initialItem?.consumedQuantity == null ? '' : formatQuantity(initialItem.consumedQuantity),
   );
   const [basePrice, setBasePrice] = useState(
-    initialItem?.basePriceCents == null ? '' : toEuroInput(initialItem.basePriceCents),
+    initialItem?.basePriceCents == null ? '' : toPriceInput(initialItem.basePriceCents),
   );
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const saving = useMutation({
@@ -119,8 +119,4 @@ export function SaleItemForm({
       </div>
     </form>
   );
-}
-
-function toEuroInput(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',');
 }
