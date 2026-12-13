@@ -107,14 +107,14 @@ interface PackagingChipProps {
 
 function PackagingChip({ packaging, stockUnit, isLocked, onDelete }: PackagingChipProps) {
   return (
-    <li className="flex items-center gap-2 rounded-md bg-surface-raised px-3 py-1 text-sm">
+    <li className="flex min-h-11 items-center rounded-md bg-surface-raised px-3 text-sm">
       <span>
         {packaging.label} = {formatStockQuantity(packaging.unitCount, stockUnit)}
       </span>
       {!packaging.isShared && (
         <Button
           variant="ghost"
-          className="min-h-8 px-2"
+          className="-mr-3"
           disabled={isLocked}
           aria-label={`Supprimer ${packaging.label}`}
           onClick={onDelete}
