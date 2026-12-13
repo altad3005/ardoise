@@ -5,6 +5,10 @@ export function formatPrice(cents: number): string {
   return priceFormat.format(cents / 100);
 }
 
+export function toPriceInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', ',');
+}
+
 export function formatQuantity(quantity: number): string {
   return quantityFormat.format(quantity);
 }
