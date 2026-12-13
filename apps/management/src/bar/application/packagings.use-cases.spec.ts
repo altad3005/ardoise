@@ -30,10 +30,10 @@ const otherAssociationBeer: Product = {
   stockUnit: 'bouteille',
 };
 
-const sharedCrate: Packaging = {
+const ownCrate: Packaging = {
   id: 'd0000000-0000-4000-8000-000000000001',
   productId: jupiler.id,
-  associationId: null,
+  associationId,
   label: 'bac de 24',
   unitCount: 24,
 };
@@ -42,8 +42,8 @@ const ownPack: Packaging = {
   id: 'd0000000-0000-4000-8000-000000000002',
   productId: jupiler.id,
   associationId,
-  label: 'pack de 12',
-  unitCount: 12,
+  label: 'carton de 6',
+  unitCount: 6,
 };
 
 const otherAssociationPack: Packaging = {
@@ -59,17 +59,17 @@ let packagings: InMemoryPackagingRepository;
 
 beforeEach(() => {
   products = new InMemoryProductRepository([jupiler, otherAssociationBeer]);
-  packagings = new InMemoryPackagingRepository([sharedCrate, ownPack, otherAssociationPack]);
+  packagings = new InMemoryPackagingRepository([ownCrate, ownPack, otherAssociationPack]);
 });
 
 describe('ListPackagings', () => {
-  it('lists shared and own packagings of a product, smallest first', async () => {
+  it('lists the packagings of the association only, smallest first', async () => {
     const listed = await new ListPackagings(products, packagings).execute(
       associationId,
       jupiler.id,
     );
 
-    expect(listed).toEqual([ownPack, sharedCrate]);
+    expect(listed).toEqual([ownPack, ownCrate]);
   });
 
   it('rejects a product owned by another association', async () => {
@@ -86,7 +86,7 @@ describe('CreatePackaging', () => {
     createPackaging = new CreatePackaging(products, packagings);
   });
 
-  it('creates an own packaging on a shared product, with the unit count of its format', async () => {
+  it('creates a packaging with the unit count of its format', async () => {
     const created = await createPackaging.execute(associationId, jupiler.id, {
       label: 'carton de 12',
     });
@@ -98,10 +98,10 @@ describe('CreatePackaging', () => {
       label: 'carton de 12',
       unitCount: 12,
     });
-    expect(await packagings.findVisible(associationId, jupiler.id)).toContainEqual(created);
+    expect(await packagings.findByProduct(associationId, jupiler.id)).toContainEqual(created);
   });
 
-  it('accepts a label used by another association', async () => {
+  it('accepts a format used by another association', async () => {
     const created = await createPackaging.execute(associationId, jupiler.id, {
       label: 'pack de 6',
     });
@@ -109,23 +109,9 @@ describe('CreatePackaging', () => {
     expect(created.associationId).toBe(associationId);
   });
 
-  it('rejects the label of a shared packaging', async () => {
+  it('rejects a format the product already has', async () => {
     await expect(
       createPackaging.execute(associationId, jupiler.id, { label: 'bac de 24' }),
-    ).rejects.toBeInstanceOf(PackagingLabelAlreadyUsedError);
-  });
-
-  it('rejects the label of an existing custom packaging, ignoring case', async () => {
-    await packagings.create({
-      id: 'd0000000-0000-4000-8000-000000000004',
-      productId: jupiler.id,
-      associationId,
-      label: 'BAC DE 12',
-      unitCount: 12,
-    });
-
-    await expect(
-      createPackaging.execute(associationId, jupiler.id, { label: 'bac de 12' }),
     ).rejects.toBeInstanceOf(PackagingLabelAlreadyUsedError);
   });
 
@@ -145,17 +131,10 @@ describe('DeletePackaging', () => {
     deletePackaging = new DeletePackaging(packagings);
   });
 
-  it('deletes an own packaging', async () => {
+  it('deletes a packaging', async () => {
     await deletePackaging.execute(associationId, jupiler.id, ownPack.id);
 
-    expect(await packagings.findVisible(associationId, jupiler.id)).toEqual([sharedCrate]);
-  });
-
-  it('refuses to delete a shared packaging', async () => {
-    await expect(
-      deletePackaging.execute(associationId, jupiler.id, sharedCrate.id),
-    ).rejects.toBeInstanceOf(PackagingNotFoundError);
-    expect(await packagings.findVisible(associationId, jupiler.id)).toContainEqual(sharedCrate);
+    expect(await packagings.findByProduct(associationId, jupiler.id)).toEqual([ownCrate]);
   });
 
   it('refuses to delete a packaging of another association', async () => {

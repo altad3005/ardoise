@@ -15,6 +15,6 @@ export class ListPackagings {
     if (!(await this.products.findVisibleById(associationId, productId))) {
       throw new ProductNotFoundError();
     }
-    return this.packagings.findVisible(associationId, productId);
+    return this.packagings.findByProduct(associationId, productId);
   }
 }
