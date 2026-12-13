@@ -7,6 +7,7 @@ import { GetSettings } from './application/get-settings.use-case.js';
 import { ListAccounts } from './application/list-accounts.use-case.js';
 import { ListProjectCategories } from './application/list-project-categories.use-case.js';
 import { ListProjects } from './application/list-projects.use-case.js';
+import { LocalTreasuryFacade } from './application/local-treasury.facade.js';
 import { RenameProjectCategory } from './application/rename-project-category.use-case.js';
 import { UpdateAccount } from './application/update-account.use-case.js';
 import { UpdateProject } from './application/update-project.use-case.js';
@@ -34,7 +35,6 @@ import { TreasuryFacade } from './public/treasury.facade.js';
     SettingsController,
   ],
   providers: [
-    TreasuryFacade,
     ListAccounts,
     CreateAccount,
     UpdateAccount,
@@ -46,6 +46,7 @@ import { TreasuryFacade } from './public/treasury.facade.js';
     UpdateProject,
     GetSettings,
     UpdateSettings,
+    { provide: TreasuryFacade, useClass: LocalTreasuryFacade },
     { provide: AccountRepository, useClass: PrismaAccountRepository },
     { provide: ProjectCategoryRepository, useClass: PrismaProjectCategoryRepository },
     { provide: ProjectRepository, useClass: PrismaProjectRepository },
