@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import { fetchHealth, type ServiceName } from '../../api/health.ts';
+import { OpenEvenings } from '../../evenings/open-evenings.tsx';
+import { buttonBaseClassName, buttonVariantClassNames } from '../../ui/button.tsx';
 import { Card } from '../../ui/card.tsx';
 import { classNames } from '../../ui/class-names.ts';
 import { PageHeader } from '../../ui/page-header.tsx';
@@ -12,7 +14,21 @@ export const Route = createFileRoute('/_app/')({
 function HomePage() {
   return (
     <section>
-      <PageHeader title="Accueil" />
+      <PageHeader
+        title="Accueil"
+        actions={
+          <Link
+            to="/ouvrir-soiree"
+            className={classNames(buttonBaseClassName, buttonVariantClassNames.primary)}
+          >
+            Ouvrir une soirée
+          </Link>
+        }
+      />
+      <h2 className="mb-2 font-display text-xl font-bold">Soirées ouvertes</h2>
+      <div className="mb-6">
+        <OpenEvenings />
+      </div>
       <h2 className="mb-2 font-display text-xl font-bold">État des services</h2>
       <Card>
         <ul className="divide-y divide-line">
