@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCatalogueRouteImport } from './routes/_app/catalogue'
 import { Route as AppComptesRouteImport } from './routes/_app/comptes'
 import { Route as AppMenuRouteImport } from './routes/_app/menu'
+import { Route as AppOuvrirSoireeRouteImport } from './routes/_app/ouvrir-soiree'
 import { Route as AppParametrageRouteImport } from './routes/_app/parametrage'
 import { Route as AppProjetsRouteImport } from './routes/_app/projets'
 import { Route as PublicRegisterRouteImport } from './routes/_public/register'
@@ -47,6 +48,11 @@ const AppMenuRoute = AppMenuRouteImport.update({
   path: '/menu',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOuvrirSoireeRoute = AppOuvrirSoireeRouteImport.update({
+  id: '/ouvrir-soiree',
+  path: '/ouvrir-soiree',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppParametrageRoute = AppParametrageRouteImport.update({
   id: '/parametrage',
   path: '/parametrage',
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/catalogue': typeof AppCatalogueRoute
   '/comptes': typeof AppComptesRoute
   '/menu': typeof AppMenuRoute
+  '/ouvrir-soiree': typeof AppOuvrirSoireeRoute
   '/parametrage': typeof AppParametrageRoute
   '/projets': typeof AppProjetsRoute
   '/register': typeof PublicRegisterRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/catalogue': typeof AppCatalogueRoute
   '/comptes': typeof AppComptesRoute
   '/menu': typeof AppMenuRoute
+  '/ouvrir-soiree': typeof AppOuvrirSoireeRoute
   '/parametrage': typeof AppParametrageRoute
   '/projets': typeof AppProjetsRoute
   '/register': typeof PublicRegisterRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/_app/catalogue': typeof AppCatalogueRoute
   '/_app/comptes': typeof AppComptesRoute
   '/_app/menu': typeof AppMenuRoute
+  '/_app/ouvrir-soiree': typeof AppOuvrirSoireeRoute
   '/_app/parametrage': typeof AppParametrageRoute
   '/_app/projets': typeof AppProjetsRoute
   '/_public/register': typeof PublicRegisterRoute
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/comptes'
     | '/menu'
+    | '/ouvrir-soiree'
     | '/parametrage'
     | '/projets'
     | '/register'
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/comptes'
     | '/menu'
+    | '/ouvrir-soiree'
     | '/parametrage'
     | '/projets'
     | '/register'
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/_app/catalogue'
     | '/_app/comptes'
     | '/_app/menu'
+    | '/_app/ouvrir-soiree'
     | '/_app/parametrage'
     | '/_app/projets'
     | '/_public/register'
@@ -174,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMenuRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ouvrir-soiree': {
+      id: '/_app/ouvrir-soiree'
+      path: '/ouvrir-soiree'
+      fullPath: '/ouvrir-soiree'
+      preLoaderRoute: typeof AppOuvrirSoireeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/parametrage': {
       id: '/_app/parametrage'
       path: '/parametrage'
@@ -202,6 +221,7 @@ interface AppRouteChildren {
   AppCatalogueRoute: typeof AppCatalogueRoute
   AppComptesRoute: typeof AppComptesRoute
   AppMenuRoute: typeof AppMenuRoute
+  AppOuvrirSoireeRoute: typeof AppOuvrirSoireeRoute
   AppParametrageRoute: typeof AppParametrageRoute
   AppProjetsRoute: typeof AppProjetsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -211,6 +231,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCatalogueRoute: AppCatalogueRoute,
   AppComptesRoute: AppComptesRoute,
   AppMenuRoute: AppMenuRoute,
+  AppOuvrirSoireeRoute: AppOuvrirSoireeRoute,
   AppParametrageRoute: AppParametrageRoute,
   AppProjetsRoute: AppProjetsRoute,
   AppIndexRoute: AppIndexRoute,
