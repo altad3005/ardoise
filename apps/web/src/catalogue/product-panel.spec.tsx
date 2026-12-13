@@ -58,7 +58,7 @@ describe('ProductPanel', () => {
     const packagings = await screen.findByRole('list', { name: "Conditionnements d'achat" });
     const [ownItem, sharedItem] = within(packagings).getAllByRole('listitem');
     expect(ownItem).toHaveTextContent('pack de 12 = 12 bouteilles');
-    expect(sharedItem).toHaveTextContent('bac de 24 = 24 bouteillescommun');
+    expect(sharedItem).toHaveTextContent(/^bac de 24 = 24 bouteilles$/);
   });
 
   it('only lets an own packaging be deleted', async () => {
