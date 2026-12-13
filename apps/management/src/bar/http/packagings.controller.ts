@@ -77,7 +77,6 @@ function toPurchasePackaging(packaging: Packaging): PurchasePackaging {
     id: packaging.id,
     label: packaging.label,
     unitCount: packaging.unitCount,
-    isShared: packaging.associationId === null,
   };
 }
 

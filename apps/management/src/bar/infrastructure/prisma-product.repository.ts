@@ -62,6 +62,7 @@ export class PrismaProductRepository extends ProductRepository {
         return;
       }
       await createSaleItem(transaction, associationId, product);
+      await copyDefaultPackagings(transaction, associationId, product.id);
     });
   }
 
@@ -88,6 +89,20 @@ async function createSaleItem(
       basePriceCents: null,
       isActive: true,
     },
+  });
+}
+
+async function copyDefaultPackagings(
+  transaction: Prisma.TransactionClient,
+  associationId: string,
+  productId: string,
+): Promise<void> {
+  const defaults = await transaction.packaging.findMany({
+    where: { productId, associationId: null },
+  });
+  await transaction.packaging.createMany({
+    data: defaults.map((packaging) => ({ ...packaging, id: randomUUID(), associationId })),
+    skipDuplicates: true,
   });
 }
 

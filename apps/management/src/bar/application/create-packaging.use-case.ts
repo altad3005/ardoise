@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import type { NewPackaging } from '@ardoise/types';
+import { packagingUnitCounts, type NewPackaging } from '@ardoise/types';
 import { PackagingLabelAlreadyUsedError, type Packaging } from '../domain/packaging.js';
 import { PackagingRepository } from '../domain/packaging.repository.js';
 import { ProductNotFoundError } from '../domain/product.js';
@@ -16,17 +16,21 @@ export class CreatePackaging {
   async execute(
     associationId: string,
     productId: string,
-    newPackaging: NewPackaging,
+    { label }: NewPackaging,
   ): Promise<Packaging> {
     if (!(await this.products.findVisibleById(associationId, productId))) {
       throw new ProductNotFoundError();
     }
-    if (
-      await this.packagings.existsVisibleWithLabel(associationId, productId, newPackaging.label)
-    ) {
+    if (await this.packagings.existsWithLabel(associationId, productId, label)) {
       throw new PackagingLabelAlreadyUsedError();
     }
-    const packaging = { id: randomUUID(), productId, associationId, ...newPackaging };
+    const packaging = {
+      id: randomUUID(),
+      productId,
+      associationId,
+      label,
+      unitCount: packagingUnitCounts[label],
+    };
     await this.packagings.create(packaging);
     return packaging;
   }

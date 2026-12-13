@@ -9,29 +9,26 @@ export class InMemoryPackagingRepository extends PackagingRepository {
     this.packagings = [...packagings];
   }
 
-  async findVisible(associationId: string, productId: string): Promise<Packaging[]> {
+  async findByProduct(associationId: string, productId: string): Promise<Packaging[]> {
     return this.packagings
       .filter(
-        (packaging) => packaging.productId === productId && isVisibleTo(packaging, associationId),
+        (packaging) =>
+          packaging.productId === productId && packaging.associationId === associationId,
       )
       .toSorted(bySizeThenLabel);
   }
 
-  async existsVisibleWithLabel(
-    associationId: string,
-    productId: string,
-    label: string,
-  ): Promise<boolean> {
-    return (await this.findVisible(associationId, productId)).some(
-      (packaging) => packaging.label.toLocaleLowerCase() === label.toLocaleLowerCase(),
+  async existsWithLabel(associationId: string, productId: string, label: string): Promise<boolean> {
+    return (await this.findByProduct(associationId, productId)).some(
+      (packaging) => packaging.label === label,
     );
   }
 
-  async create(packaging: Packaging & { associationId: string }): Promise<void> {
+  async create(packaging: Packaging): Promise<void> {
     this.packagings.push(packaging);
   }
 
-  async deleteOwn(associationId: string, productId: string, packagingId: string): Promise<boolean> {
+  async delete(associationId: string, productId: string, packagingId: string): Promise<boolean> {
     const remaining = this.packagings.filter(
       (packaging) =>
         packaging.id !== packagingId ||
@@ -42,10 +39,6 @@ export class InMemoryPackagingRepository extends PackagingRepository {
     this.packagings = remaining;
     return isDeleted;
   }
-}
-
-function isVisibleTo(packaging: Packaging, associationId: string): boolean {
-  return packaging.associationId === null || packaging.associationId === associationId;
 }
 
 function bySizeThenLabel(first: Packaging, second: Packaging): number {

@@ -1,11 +1,15 @@
-import type { CatalogueProduct, PurchasePackaging } from '@ardoise/types';
+import {
+  packagingFormatSchema,
+  type CatalogueProduct,
+  type PackagingFormat,
+  type PurchasePackaging,
+} from '@ardoise/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { deletePackaging, fetchPackagings } from '../api/packagings.ts';
 import { formatStockQuantity } from '../forms/number-format.ts';
 import { Alert } from '../ui/alert.tsx';
-import { Badge } from '../ui/badge.tsx';
 import { Button } from '../ui/button.tsx';
 import { NewPackagingForm } from './new-packaging-form.tsx';
 import { packagingsQueryKey } from './packaging-query-key.ts';
@@ -30,6 +34,7 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
     mutationFn: (packagingId: string) => deletePackaging(product.id, packagingId),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
+  const availableFormats = packagings.isSuccess ? findAvailableFormats(packagings.data) : [];
 
   return (
     <div className="grid gap-4 p-4">
@@ -63,9 +68,14 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
           </ul>
         )}
         {deletion.isError && <Alert>{errorMessage}</Alert>}
-        {isAdding ? (
-          <NewPackagingForm productId={product.id} onClose={() => setIsAdding(false)} />
-        ) : (
+        {isAdding && (
+          <NewPackagingForm
+            productId={product.id}
+            formats={availableFormats}
+            onClose={() => setIsAdding(false)}
+          />
+        )}
+        {!isAdding && availableFormats.length > 0 && (
           <div>
             <Button variant="secondary" onClick={() => setIsAdding(true)}>
               + Conditionnement d'achat
@@ -83,6 +93,11 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
   );
 }
 
+function findAvailableFormats(packagings: readonly PurchasePackaging[]): PackagingFormat[] {
+  const usedLabels = new Set(packagings.map((packaging) => packaging.label));
+  return packagingFormatSchema.options.filter((format) => !usedLabels.has(format));
+}
+
 interface PackagingChipProps {
   packaging: PurchasePackaging;
   stockUnit: string;
@@ -92,23 +107,19 @@ interface PackagingChipProps {
 
 function PackagingChip({ packaging, stockUnit, isLocked, onDelete }: PackagingChipProps) {
   return (
-    <li className="flex items-center gap-2 rounded-md bg-surface-raised py-1 pr-1 pl-3 text-sm">
+    <li className="flex min-h-11 items-center rounded-md bg-surface-raised px-3 text-sm">
       <span>
         {packaging.label} = {formatStockQuantity(packaging.unitCount, stockUnit)}
       </span>
-      {packaging.isShared ? (
-        <Badge>commun</Badge>
-      ) : (
-        <Button
-          variant="ghost"
-          className="min-h-8 px-2"
-          disabled={isLocked}
-          aria-label={`Supprimer ${packaging.label}`}
-          onClick={onDelete}
-        >
-          ×
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        className="-mr-3"
+        disabled={isLocked}
+        aria-label={`Supprimer ${packaging.label}`}
+        onClick={onDelete}
+      >
+        ×
+      </Button>
     </li>
   );
 }

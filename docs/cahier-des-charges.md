@@ -2,7 +2,7 @@
 
 > UE Projet d'intégration de développement — EAFC Namur-Cadets — 2026-2027
 > Auteur : Alex Tadino — Chargé de cours : Yolan Fery
-> Version : **1.16** — novembre 2026
+> Version : **1.17** — décembre 2026
 > Choix techniques et planning : `plan-implementation.md`. Justifications des choix structurants : `annexe-justifications.md`.
 > Architecture à deux services : **Identités et organisations**, et **Gestion**, ce dernier contenant les modules **Bar**, **Trésorerie** et **Répertoire**. Le principe des deux services a été validé par le chargé de cours le 24/09/2026 ; le déplacement de l'ardoise dans le module Bar date du 27/09/2026. Voir 9.2, 9.4 et l'annexe §3.
 
@@ -27,6 +27,7 @@
 | 1.14 | 20/10/2026 | Conditionnements communs ou propres à l'association, y compris sur un produit du catalogue commun (RG-CAT-07, 8.3). |
 | 1.15 | 21/10/2026 | Carte de la caisse par défaut, tenue sur un écran dédié et proposée à l'ouverture de chaque soirée (RG-CAT-13, 6bis) ; une seule position d'affichage par article, vide quand l'article est hors carte (8.3). |
 | 1.16 | 12/11/2026 | Choix techniques (ancienne section 10) et planning (ancienne section 11) déplacés dans `plan-implementation.md` ; les évolutions envisagées deviennent la section 10. |
+| 1.17 | 13/12/2026 | Conditionnements choisis dans une liste fixe de formats au lieu d'une saisie libre, à la demande du chargé de cours ; le conditionnement courant est copié pour l'association à l'activation du produit (RG-CAT-07, 8.3). |
 
 ---
 
@@ -207,7 +208,7 @@ Chaque règle est numérotée pour être référencée dans les user stories, le
 | RG-CAT-04 | Une association choisit les produits qu'elle utilise, communs ou propres. Seuls ceux-ci apparaissent dans ses achats, son stock et ses inventaires. |
 | RG-CAT-05 | L'activation ou la création d'un produit crée automatiquement l'article de vente correspondant, d'une unité de stock ; il ne reste qu'à fixer son prix. Cet article peut ensuite être modifié, désactivé ou complété par d'autres articles du même produit. |
 | RG-CAT-06 | Le stock, le coût, le seuil de réapprovisionnement et les prix de vente sont toujours propres à l'association, y compris pour un produit du catalogue commun. |
-| RG-CAT-07 | Un produit a une **unité de stock** et un ou plusieurs **conditionnements d'achat** exprimés dans cette unité (ex. bac de 24, pack de 6). Les conditionnements courants sont livrés avec le catalogue commun ; une association peut ajouter les siens, visibles d'elle seule, sur tout produit qu'elle utilise, y compris un produit commun. |
+| RG-CAT-07 | Un produit a une **unité de stock** et un ou plusieurs **conditionnements d'achat** exprimés dans cette unité (ex. bac de 24, pack de 6). Ils sont toujours choisis dans une **liste fixe de formats**, commune à toutes les associations. L'activation d'un produit du catalogue commun lui donne son conditionnement le plus courant ; l'association peut ensuite en ajouter ou en retirer, sans effet sur les autres associations. |
 | RG-CAT-08 | Un article consomme une quantité d'**un seul** produit, exprimée en unité de stock, éventuellement fractionnaire (ex. « Verre de pastis » = 1/20 de bouteille). |
 | RG-CAT-09 | Un même produit peut alimenter plusieurs articles (ex. « Verre de vin » et « Bouteille de vin »). |
 | RG-CAT-10 | Un article a un **prix de vente de base**, qui peut être remplacé par un prix spécifique pour une soirée donnée. |
@@ -654,7 +655,7 @@ erDiagram
     CONDITIONNEMENT {
         uuid id
         uuid produitId
-        uuid associationId "null = catalogue commun"
+        uuid associationId "null = modèle copié à l'activation"
         string libelle
         decimal quantiteUnites
     }
