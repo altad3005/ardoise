@@ -33,7 +33,6 @@ export const packagingSchema = z.object({
   id: idSchema,
   label: z.string(),
   unitCount: z.number(),
-  isShared: z.boolean(),
 });
 
 export type PurchasePackaging = z.infer<typeof packagingSchema>;

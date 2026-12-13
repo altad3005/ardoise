@@ -39,7 +39,6 @@ describe('NewPackagingForm', () => {
           id: 'd0000000-0000-4000-8000-000000000042',
           label: 'bac de 12',
           unitCount: 12,
-          isShared: false,
         },
         201,
       ),
