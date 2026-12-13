@@ -9,27 +9,39 @@ import { CreateSaleItem } from './application/create-sale-item.use-case.js';
 import { CreateStocklessSaleItem } from './application/create-stockless-sale-item.use-case.js';
 import { DeactivateProduct } from './application/deactivate-product.use-case.js';
 import { DeletePackaging } from './application/delete-packaging.use-case.js';
+import { GetEveningOpeningOptions } from './application/get-evening-opening-options.use-case.js';
 import { GetMenu } from './application/get-menu.use-case.js';
+import { ListOpenEvenings } from './application/list-open-evenings.use-case.js';
 import { ListPackagings } from './application/list-packagings.use-case.js';
 import { ListProductSaleItems } from './application/list-product-sale-items.use-case.js';
 import { ListProducts } from './application/list-products.use-case.js';
 import { ListSaleItems } from './application/list-sale-items.use-case.js';
 import { ListStocklessSaleItems } from './application/list-stockless-sale-items.use-case.js';
+import { OpenEvening } from './application/open-evening.use-case.js';
 import { UpdateSaleItem } from './application/update-sale-item.use-case.js';
+import { EveningRepository } from './domain/evening.repository.js';
 import { PackagingRepository } from './domain/packaging.repository.js';
 import { ProductRepository } from './domain/product.repository.js';
 import { SaleItemRepository } from './domain/sale-item.repository.js';
+import { EveningsController } from './http/evenings.controller.js';
 import { MenuController } from './http/menu.controller.js';
 import { PackagingsController } from './http/packagings.controller.js';
 import { ProductsController } from './http/products.controller.js';
 import { SaleItemsController } from './http/sale-items.controller.js';
+import { PrismaEveningRepository } from './infrastructure/prisma-evening.repository.js';
 import { PrismaPackagingRepository } from './infrastructure/prisma-packaging.repository.js';
 import { PrismaProductRepository } from './infrastructure/prisma-product.repository.js';
 import { PrismaSaleItemRepository } from './infrastructure/prisma-sale-item.repository.js';
 
 @Module({
   imports: [TreasuryModule, DirectoryModule],
-  controllers: [ProductsController, PackagingsController, SaleItemsController, MenuController],
+  controllers: [
+    ProductsController,
+    PackagingsController,
+    SaleItemsController,
+    MenuController,
+    EveningsController,
+  ],
   providers: [
     ListProducts,
     ActivateProduct,
@@ -46,9 +58,13 @@ import { PrismaSaleItemRepository } from './infrastructure/prisma-sale-item.repo
     UpdateSaleItem,
     GetMenu,
     ComposeMenu,
+    ListOpenEvenings,
+    GetEveningOpeningOptions,
+    OpenEvening,
     { provide: ProductRepository, useClass: PrismaProductRepository },
     { provide: PackagingRepository, useClass: PrismaPackagingRepository },
     { provide: SaleItemRepository, useClass: PrismaSaleItemRepository },
+    { provide: EveningRepository, useClass: PrismaEveningRepository },
   ],
 })
 export class BarModule {}

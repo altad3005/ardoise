@@ -34,6 +34,7 @@ describe('Checkout menu', () => {
   });
 
   beforeEach(async () => {
+    await prisma.evening.deleteMany();
     await prisma.saleItem.deleteMany();
     entryTicket = await createStockless('Entrée soirée');
     brunchTicket = await createStockless('Ticket brunch');
