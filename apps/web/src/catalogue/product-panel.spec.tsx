@@ -1,4 +1,9 @@
-import type { CatalogueProduct, PurchasePackaging } from '@ardoise/types';
+import {
+  packagingFormatSchema,
+  packagingUnitCounts,
+  type CatalogueProduct,
+  type PurchasePackaging,
+} from '@ardoise/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -88,6 +93,41 @@ describe('ProductPanel', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: "+ Conditionnement d'achat" }));
 
-    expect(screen.getByLabelText('Libellé')).toBeInTheDocument();
+    expect(screen.getByLabelText('Conditionnement')).toBeInTheDocument();
+  });
+
+  it('does not offer the formats the product already has, ignoring case', async () => {
+    const customCrate = { ...ownPack, label: 'BAC DE 12' };
+    stubFetch((url) => jsonResponse(url.endsWith('/packagings') ? [customCrate, sharedCrate] : []));
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: "+ Conditionnement d'achat" }));
+
+    const options = within(screen.getByLabelText('Conditionnement')).getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Choisir…',
+      'pack de 4',
+      'pack de 6',
+      'carton de 6',
+      'carton de 12',
+      'pack de 24',
+    ]);
+  });
+
+  it('hides the add button when the product has every format', async () => {
+    const everyFormat = packagingFormatSchema.options.map((label, index) => ({
+      id: `d0000000-0000-4000-8000-00000000010${index}`,
+      label,
+      unitCount: packagingUnitCounts[label],
+      isShared: false,
+    }));
+    stubFetch((url) => jsonResponse(url.endsWith('/packagings') ? everyFormat : []));
+    renderPanel();
+
+    await screen.findByRole('list', { name: "Conditionnements d'achat" });
+
+    expect(
+      screen.queryByRole('button', { name: "+ Conditionnement d'achat" }),
+    ).not.toBeInTheDocument();
   });
 });

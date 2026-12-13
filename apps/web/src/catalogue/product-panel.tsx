@@ -1,4 +1,9 @@
-import type { CatalogueProduct, PurchasePackaging } from '@ardoise/types';
+import {
+  packagingFormatSchema,
+  type CatalogueProduct,
+  type PackagingFormat,
+  type PurchasePackaging,
+} from '@ardoise/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
@@ -30,6 +35,7 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
     mutationFn: (packagingId: string) => deletePackaging(product.id, packagingId),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
+  const availableFormats = packagings.isSuccess ? findAvailableFormats(packagings.data) : [];
 
   return (
     <div className="grid gap-4 p-4">
@@ -63,9 +69,14 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
           </ul>
         )}
         {deletion.isError && <Alert>{errorMessage}</Alert>}
-        {isAdding ? (
-          <NewPackagingForm productId={product.id} onClose={() => setIsAdding(false)} />
-        ) : (
+        {isAdding && (
+          <NewPackagingForm
+            productId={product.id}
+            formats={availableFormats}
+            onClose={() => setIsAdding(false)}
+          />
+        )}
+        {!isAdding && availableFormats.length > 0 && (
           <div>
             <Button variant="secondary" onClick={() => setIsAdding(true)}>
               + Conditionnement d'achat
@@ -81,6 +92,11 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
       </div>
     </div>
   );
+}
+
+function findAvailableFormats(packagings: readonly PurchasePackaging[]): PackagingFormat[] {
+  const usedLabels = new Set(packagings.map((packaging) => packaging.label.toLowerCase()));
+  return packagingFormatSchema.options.filter((format) => !usedLabels.has(format));
 }
 
 interface PackagingChipProps {
