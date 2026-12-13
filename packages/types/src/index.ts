@@ -7,6 +7,7 @@ export * from './bar/product.js';
 export * from './bar/packaging.js';
 export * from './bar/sale-item.js';
 export * from './bar/menu.js';
+export * from './bar/evening.js';
 export * from './bar/stock-quantity.js';
 export * from './treasury/account.js';
 export * from './treasury/project.js';

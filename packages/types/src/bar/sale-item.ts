@@ -4,12 +4,12 @@ import { amountInCentsSchema } from '../common/money.js';
 import { stockQuantitySchema } from './stock-quantity.js';
 
 const nameSchema = z.string().trim().min(1).max(60);
-const basePriceCentsSchema = amountInCentsSchema.min(0).max(100000);
+export const salePriceCentsSchema = amountInCentsSchema.min(0).max(100000);
 
 export const newSaleItemSchema = z.object({
   name: nameSchema,
   consumedQuantity: stockQuantitySchema,
-  basePriceCents: basePriceCentsSchema,
+  basePriceCents: salePriceCentsSchema,
 });
 
 export type NewSaleItem = z.infer<typeof newSaleItemSchema>;
