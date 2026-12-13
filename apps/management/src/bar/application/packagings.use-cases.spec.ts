@@ -86,34 +86,46 @@ describe('CreatePackaging', () => {
     createPackaging = new CreatePackaging(products, packagings);
   });
 
-  it('creates an own packaging on a shared product', async () => {
+  it('creates an own packaging on a shared product, with the unit count of its format', async () => {
     const created = await createPackaging.execute(associationId, jupiler.id, {
-      label: 'plateau de 6',
-      unitCount: 6,
+      label: 'carton de 12',
     });
 
     expect(created).toEqual({
       id: created.id,
       productId: jupiler.id,
       associationId,
-      label: 'plateau de 6',
-      unitCount: 6,
+      label: 'carton de 12',
+      unitCount: 12,
     });
     expect(await packagings.findVisible(associationId, jupiler.id)).toContainEqual(created);
   });
 
   it('accepts a label used by another association', async () => {
     const created = await createPackaging.execute(associationId, jupiler.id, {
-      label: otherAssociationPack.label,
-      unitCount: 6,
+      label: 'pack de 6',
     });
 
     expect(created.associationId).toBe(associationId);
   });
 
-  it('rejects the label of a shared packaging, ignoring case', async () => {
+  it('rejects the label of a shared packaging', async () => {
     await expect(
-      createPackaging.execute(associationId, jupiler.id, { label: 'BAC DE 24', unitCount: 24 }),
+      createPackaging.execute(associationId, jupiler.id, { label: 'bac de 24' }),
+    ).rejects.toBeInstanceOf(PackagingLabelAlreadyUsedError);
+  });
+
+  it('rejects the label of an existing custom packaging, ignoring case', async () => {
+    await packagings.create({
+      id: 'd0000000-0000-4000-8000-000000000004',
+      productId: jupiler.id,
+      associationId,
+      label: 'BAC DE 12',
+      unitCount: 12,
+    });
+
+    await expect(
+      createPackaging.execute(associationId, jupiler.id, { label: 'bac de 12' }),
     ).rejects.toBeInstanceOf(PackagingLabelAlreadyUsedError);
   });
 
@@ -121,7 +133,6 @@ describe('CreatePackaging', () => {
     await expect(
       createPackaging.execute(associationId, otherAssociationBeer.id, {
         label: 'bac de 24',
-        unitCount: 24,
       }),
     ).rejects.toBeInstanceOf(ProductNotFoundError);
   });

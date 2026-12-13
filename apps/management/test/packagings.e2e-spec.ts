@@ -1,4 +1,4 @@
-import { packagingListSchema, packagingSchema, type NewPackaging } from '@ardoise/types';
+import { packagingListSchema, packagingSchema } from '@ardoise/types';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -20,7 +20,7 @@ describe('Purchase packagings', () => {
   let prisma: PrismaService;
 
   const list = (productId: string) => request(app.getHttpServer()).get(packagingsUrl(productId));
-  const create = (productId: string, newPackaging: Partial<NewPackaging>) =>
+  const create = (productId: string, newPackaging: object) =>
     request(app.getHttpServer()).post(packagingsUrl(productId)).send(newPackaging);
   const remove = (productId: string, packagingId: string) =>
     request(app.getHttpServer()).delete(`${packagingsUrl(productId)}/${packagingId}`);
@@ -54,51 +54,62 @@ describe('Purchase packagings', () => {
   });
 
   it('creates an own packaging on a shared product, listed smallest first', async () => {
-    const response = await create(JUPILER, { label: ' pack de 12 ', unitCount: 12 });
+    const response = await create(JUPILER, { label: 'bac de 12' });
 
     expect(response.status).toBe(201);
     const created = packagingSchema.parse(response.body);
     expect(created).toEqual({
       id: created.id,
-      label: 'pack de 12',
+      label: 'bac de 12',
       unitCount: 12,
       isShared: false,
     });
     const listed = packagingListSchema.parse((await list(JUPILER)).body);
-    expect(listed.map((packaging) => packaging.label)).toEqual(['pack de 12', 'bac de 24']);
+    expect(listed.map((packaging) => packaging.label)).toEqual(['bac de 12', 'bac de 24']);
     const stored = await prisma.packaging.findUniqueOrThrow({ where: { id: created.id } });
     expect(stored.associationId).toBe(DEMO_ASSOCIATION_ID);
   });
 
-  it('keeps a fractional unit count', async () => {
-    const response = await create(JUPILER, { label: 'demi-bac', unitCount: 0.5 });
+  it('ignores a unit count sent by the client', async () => {
+    const response = await create(JUPILER, { label: 'bac de 12', unitCount: 999 });
 
-    expect(packagingSchema.parse(response.body).unitCount).toBe(0.5);
+    expect(response.status).toBe(201);
+    expect(packagingSchema.parse(response.body).unitCount).toBe(12);
+  });
+
+  it('still lists an existing custom packaging', async () => {
+    const custom = {
+      id: 'd0000000-0000-4000-8000-000000000099',
+      label: 'demi-bac',
+      unitCount: 0.5,
+    };
+    await prisma.packaging.create({
+      data: { ...custom, productId: JUPILER, associationId: DEMO_ASSOCIATION_ID },
+    });
+
     const listed = packagingListSchema.parse((await list(JUPILER)).body);
-    expect(listed[0]?.unitCount).toBe(0.5);
+    expect(listed[0]).toEqual({ ...custom, isShared: false });
   });
 
   it('answers 409 to a label already used', async () => {
-    const response = await create(JUPILER, { label: 'BAC DE 24', unitCount: 24 });
+    const response = await create(JUPILER, { label: 'bac de 24' });
 
     expect(response.status).toBe(409);
     expect(await prisma.packaging.count({ where: { associationId: { not: null } } })).toBe(0);
   });
 
-  it('answers 400 to an invalid packaging', async () => {
-    expect((await create(JUPILER, { label: 'vide', unitCount: 0 })).status).toBe(400);
-    expect((await create(JUPILER, { label: ' ', unitCount: 6 })).status).toBe(400);
+  it('answers 400 to a packaging outside the known formats', async () => {
+    expect((await create(JUPILER, { label: 'pack de 7', unitCount: 7 })).status).toBe(400);
+    expect((await create(JUPILER, {})).status).toBe(400);
   });
 
   it('answers 404 to an unknown product', async () => {
     expect((await list(UNKNOWN_PRODUCT)).status).toBe(404);
-    expect((await create(UNKNOWN_PRODUCT, { label: 'pack de 6', unitCount: 6 })).status).toBe(404);
+    expect((await create(UNKNOWN_PRODUCT, { label: 'pack de 6' })).status).toBe(404);
   });
 
   it('deletes an own packaging', async () => {
-    const created = packagingSchema.parse(
-      (await create(JUPILER, { label: 'pack de 12', unitCount: 12 })).body,
-    );
+    const created = packagingSchema.parse((await create(JUPILER, { label: 'bac de 12' })).body);
 
     expect((await remove(JUPILER, created.id)).status).toBe(204);
 
@@ -140,7 +151,7 @@ describe('Purchase packagings for a viewer', () => {
   it('forbids a viewer to create a packaging', async () => {
     const response = await request(app.getHttpServer())
       .post(packagingsUrl(JUPILER))
-      .send({ label: 'pack de 12', unitCount: 12 });
+      .send({ label: 'bac de 12' });
 
     expect(response.status).toBe(403);
   });
