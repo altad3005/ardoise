@@ -1,29 +1,43 @@
-import { screen, waitFor } from '@testing-library/react';
+import type { PackagingFormat } from '@ardoise/types';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderWithQueryClient, stubFetch } from '../test-utils.tsx';
 import { NewPackagingForm } from './new-packaging-form.tsx';
 
 const productId = 'c0000000-0000-4000-8000-000000000001';
+const formats: PackagingFormat[] = ['pack de 6', 'bac de 12'];
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function fillAndSubmit(label: string, unitCount: string) {
-  const user = userEvent.setup();
-  await user.type(screen.getByLabelText('Libellé'), label);
-  await user.type(screen.getByLabelText("Nombre d'unités"), unitCount);
-  await user.click(screen.getByRole('button', { name: 'Ajouter' }));
+const renderForm = (onClose: () => void = () => {}) =>
+  renderWithQueryClient(
+    <NewPackagingForm productId={productId} formats={formats} onClose={onClose} />,
+  );
+
+const submit = () => userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+
+async function chooseAndSubmit(format: PackagingFormat) {
+  await userEvent.selectOptions(screen.getByLabelText('Conditionnement'), format);
+  await submit();
 }
 
 describe('NewPackagingForm', () => {
+  it('only offers the given formats', () => {
+    renderForm();
+
+    const options = within(screen.getByLabelText('Conditionnement')).getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual(['Choisir…', ...formats]);
+  });
+
   it('creates the packaging then closes', async () => {
     const fetchMock = stubFetch(() =>
       jsonResponse(
         {
           id: 'd0000000-0000-4000-8000-000000000042',
-          label: 'pack de 12',
+          label: 'bac de 12',
           unitCount: 12,
           isShared: false,
         },
@@ -31,65 +45,41 @@ describe('NewPackagingForm', () => {
       ),
     );
     const onClose = vi.fn<() => void>();
-    renderWithQueryClient(<NewPackagingForm productId={productId} onClose={onClose} />);
+    renderForm(onClose);
 
-    await fillAndSubmit('pack de 12', '12');
+    await chooseAndSubmit('bac de 12');
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/management/products/${productId}/packagings`,
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ label: 'pack de 12', unitCount: 12 }),
+        body: JSON.stringify({ label: 'bac de 12' }),
       }),
     );
   });
 
-  it('accepts a decimal comma', async () => {
-    const fetchMock = stubFetch(() =>
-      jsonResponse(
-        {
-          id: 'd0000000-0000-4000-8000-000000000042',
-          label: 'demi-bac',
-          unitCount: 0.5,
-          isShared: false,
-        },
-        201,
-      ),
-    );
-    renderWithQueryClient(<NewPackagingForm productId={productId} onClose={() => {}} />);
-
-    await fillAndSubmit('demi-bac', '0,5');
-
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ body: JSON.stringify({ label: 'demi-bac', unitCount: 0.5 }) }),
-      ),
-    );
-  });
-
-  it('rejects a unit count that is not positive, without calling the API', async () => {
+  it('asks for a format when none is chosen, without calling the API', async () => {
     const fetchMock = stubFetch(() => jsonResponse({}, 500));
-    renderWithQueryClient(<NewPackagingForm productId={productId} onClose={() => {}} />);
+    renderForm();
 
-    await fillAndSubmit('vide', '0');
+    await submit();
 
-    expect(screen.getByLabelText("Nombre d'unités")).toHaveAccessibleDescription(
-      "Le nombre d'unités doit être un nombre positif",
+    expect(screen.getByLabelText('Conditionnement')).toHaveAccessibleDescription(
+      'Choisissez un conditionnement',
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('explains that the label is already used', async () => {
+  it('explains that the product already has this packaging', async () => {
     stubFetch(() => jsonResponse({}, 409));
-    renderWithQueryClient(<NewPackagingForm productId={productId} onClose={() => {}} />);
+    renderForm();
 
-    await fillAndSubmit('bac de 24', '24');
+    await chooseAndSubmit('bac de 12');
 
     await waitFor(() =>
-      expect(screen.getByLabelText('Libellé')).toHaveAccessibleDescription(
-        'Un conditionnement porte déjà ce libellé',
+      expect(screen.getByLabelText('Conditionnement')).toHaveAccessibleDescription(
+        'Ce conditionnement existe déjà pour ce produit',
       ),
     );
   });
