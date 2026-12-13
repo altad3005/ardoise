@@ -11,6 +11,7 @@ import { useState, type SubmitEvent } from 'react';
 import { createAccount, updateAccount } from '../api/accounts.ts';
 import { ApiError } from '../api/api-error.ts';
 import { toFieldErrors } from '../forms/field-errors.ts';
+import { toPriceInput } from '../forms/number-format.ts';
 import { parseSignedPriceInCents } from '../forms/number-input.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
@@ -41,7 +42,7 @@ export function AccountForm({ account, onDone, onCancel }: AccountFormProps) {
   const [type, setType] = useState<AccountType>(account?.type ?? 'CASH');
   const [name, setName] = useState(account?.name ?? '');
   const [openingBalance, setOpeningBalance] = useState(
-    account ? toAmountInput(account.openingBalanceCents) : '',
+    account ? toPriceInput(account.openingBalanceCents) : '',
   );
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const queryClient = useQueryClient();
@@ -140,10 +141,6 @@ export function AccountForm({ account, onDone, onCancel }: AccountFormProps) {
       </div>
     </form>
   );
-}
-
-function toAmountInput(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',');
 }
 
 function changesOf(account: TreasuryAccount, edited: NewAccount): AccountChanges {

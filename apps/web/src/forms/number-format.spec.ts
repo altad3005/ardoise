@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatPrice, formatQuantity, formatStockQuantity } from './number-format.ts';
+import { formatPrice, formatQuantity, formatStockQuantity, toPriceInput } from './number-format.ts';
 
 describe('formatPrice', () => {
   it('shows cents as euros', () => {
     expect(formatPrice(2800)).toBe('28,00\u00a0€');
+  });
+});
+
+describe('toPriceInput', () => {
+  it('prefills a price field without the currency', () => {
+    expect(toPriceInput(150)).toBe('1,50');
   });
 });
 
