@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { ProjectNameAlreadyUsedError, type Project } from '../domain/project.js';
 import { ProjectRepository } from '../domain/project.repository.js';
-import { rethrowUniqueViolation } from './unique-violation.js';
+import { rethrowUniqueViolation } from '../../database/unique-violation.js';
 
 @Injectable()
 export class PrismaProjectRepository extends ProjectRepository {

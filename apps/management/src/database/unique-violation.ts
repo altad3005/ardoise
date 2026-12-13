@@ -1,4 +1,4 @@
-import { Prisma } from '../../database/generated/prisma/client.js';
+import { Prisma } from './generated/prisma/client.js';
 
 export async function rethrowUniqueViolation(
   operation: Promise<unknown>,

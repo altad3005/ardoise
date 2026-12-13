@@ -5,7 +5,7 @@ import {
   type ProjectCategory,
 } from '../domain/project-category.js';
 import { ProjectCategoryRepository } from '../domain/project-category.repository.js';
-import { rethrowUniqueViolation } from './unique-violation.js';
+import { rethrowUniqueViolation } from '../../database/unique-violation.js';
 
 @Injectable()
 export class PrismaProjectCategoryRepository extends ProjectCategoryRepository {
