@@ -21,7 +21,7 @@ export class CreatePackaging {
     if (!(await this.products.findVisibleById(associationId, productId))) {
       throw new ProductNotFoundError();
     }
-    if (await this.packagings.existsVisibleWithLabel(associationId, productId, label)) {
+    if (await this.packagings.existsWithLabel(associationId, productId, label)) {
       throw new PackagingLabelAlreadyUsedError();
     }
     const packaging = {

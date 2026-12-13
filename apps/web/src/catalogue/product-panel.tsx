@@ -94,7 +94,7 @@ export function ProductPanel({ product, isDeactivating, onDeactivate }: ProductP
 }
 
 function findAvailableFormats(packagings: readonly PurchasePackaging[]): PackagingFormat[] {
-  const usedLabels = new Set(packagings.map((packaging) => packaging.label.toLowerCase()));
+  const usedLabels = new Set(packagings.map((packaging) => packaging.label));
   return packagingFormatSchema.options.filter((format) => !usedLabels.has(format));
 }
 
@@ -111,17 +111,15 @@ function PackagingChip({ packaging, stockUnit, isLocked, onDelete }: PackagingCh
       <span>
         {packaging.label} = {formatStockQuantity(packaging.unitCount, stockUnit)}
       </span>
-      {!packaging.isShared && (
-        <Button
-          variant="ghost"
-          className="-mr-3"
-          disabled={isLocked}
-          aria-label={`Supprimer ${packaging.label}`}
-          onClick={onDelete}
-        >
-          ×
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        className="-mr-3"
+        disabled={isLocked}
+        aria-label={`Supprimer ${packaging.label}`}
+        onClick={onDelete}
+      >
+        ×
+      </Button>
     </li>
   );
 }

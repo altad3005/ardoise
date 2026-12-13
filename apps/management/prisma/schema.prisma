@@ -54,6 +54,7 @@ model Packaging {
   unitCount     Decimal @map("unit_count") @db.Decimal(12, 4)
   product       Product @relation(fields: [productId], references: [id])
 
+  @@unique([associationId, productId, label])
   @@index([productId])
   @@map("packagings")
   @@schema("bar")

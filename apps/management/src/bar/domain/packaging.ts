@@ -1,7 +1,7 @@
 export interface Packaging {
   id: string;
   productId: string;
-  associationId: string | null;
+  associationId: string;
   label: string;
   unitCount: number;
 }

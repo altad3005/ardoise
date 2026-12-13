@@ -7,7 +7,7 @@ export class DeletePackaging {
   constructor(private readonly packagings: PackagingRepository) {}
 
   async execute(associationId: string, productId: string, packagingId: string): Promise<void> {
-    if (!(await this.packagings.deleteOwn(associationId, productId, packagingId))) {
+    if (!(await this.packagings.delete(associationId, productId, packagingId))) {
       throw new PackagingNotFoundError();
     }
   }
