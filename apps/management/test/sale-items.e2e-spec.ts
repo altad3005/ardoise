@@ -36,6 +36,7 @@ describe('Sale items', () => {
   });
 
   beforeEach(async () => {
+    await prisma.evening.deleteMany();
     await prisma.saleItem.deleteMany();
     await prisma.associationProduct.deleteMany();
     await request(server()).put(`/products/${RICARD}/activation`);

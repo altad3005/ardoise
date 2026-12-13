@@ -39,6 +39,7 @@ describe('Catalogue products', () => {
   });
 
   beforeEach(async () => {
+    await prisma.evening.deleteMany();
     await prisma.saleItem.deleteMany();
     await prisma.associationProduct.deleteMany();
     await prisma.product.deleteMany({ where: { associationId: { not: null } } });
