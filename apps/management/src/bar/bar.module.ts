@@ -9,6 +9,7 @@ import { CreateSaleItem } from './application/create-sale-item.use-case.js';
 import { CreateStocklessSaleItem } from './application/create-stockless-sale-item.use-case.js';
 import { DeactivateProduct } from './application/deactivate-product.use-case.js';
 import { DeletePackaging } from './application/delete-packaging.use-case.js';
+import { GetEveningCheckout } from './application/get-evening-checkout.use-case.js';
 import { GetEveningOpeningOptions } from './application/get-evening-opening-options.use-case.js';
 import { GetMenu } from './application/get-menu.use-case.js';
 import { ListOpenEvenings } from './application/list-open-evenings.use-case.js';
@@ -59,6 +60,7 @@ import { PrismaSaleItemRepository } from './infrastructure/prisma-sale-item.repo
     GetMenu,
     ComposeMenu,
     ListOpenEvenings,
+    GetEveningCheckout,
     GetEveningOpeningOptions,
     OpenEvening,
     { provide: ProductRepository, useClass: PrismaProductRepository },

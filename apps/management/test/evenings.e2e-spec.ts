@@ -1,5 +1,6 @@
 import {
   accountSchema,
+  eveningCheckoutSchema,
   eveningListSchema,
   eveningOpeningOptionsSchema,
   eveningSchema,
@@ -119,6 +120,32 @@ describe('Evenings', () => {
     expect(stored.basePriceCents).toBe(600);
   });
 
+  it('gives the checkout its menu in order with the evening prices', async () => {
+    const evening = eveningSchema.parse((await openEvening()).body);
+
+    const response = await request(server()).get(`/evenings/${evening.id}/checkout`);
+
+    expect(response.status).toBe(200);
+    expect(eveningCheckoutSchema.parse(response.body)).toEqual({
+      ...evening,
+      menu: [
+        { saleItemId: brunchTicket.id, name: 'Ticket brunch', priceCents: 700 },
+        { saleItemId: entryTicket.id, name: 'Entrée soirée', priceCents: 0 },
+      ],
+    });
+  });
+
+  it('has no checkout for a closed evening', async () => {
+    const evening = eveningSchema.parse((await openEvening()).body);
+    await prisma.evening.update({ where: { id: evening.id }, data: { status: 'CLOSED' } });
+
+    expect((await request(server()).get(`/evenings/${evening.id}/checkout`)).status).toBe(404);
+  });
+
+  it.each([UNKNOWN_ID, 'not-an-id'])('has no checkout for the evening %s', async (eveningId) => {
+    expect((await request(server()).get(`/evenings/${eveningId}/checkout`)).status).toBe(404);
+  });
+
   it('offers the treasury defaults and flags the cash account in use', async () => {
     await request(server()).put('/treasury-settings').send({
       defaultProjectId: project.id,
@@ -206,6 +233,7 @@ describe('Evenings as a bartender', () => {
     const server = app.getHttpServer();
 
     expect((await request(server).get('/evenings/open')).status).toBe(200);
+    expect((await request(server).get(`/evenings/${UNKNOWN_ID}/checkout`)).status).toBe(404);
     expect((await request(server).get('/evenings/opening-options')).status).toBe(403);
     expect((await request(server).post('/evenings').send({})).status).toBe(403);
   });

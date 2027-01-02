@@ -3,18 +3,23 @@ import {
   ConflictException,
   Controller,
   Get,
+  HttpStatus,
   NotFoundException,
+  Param,
+  ParseUUIDPipe,
   Post,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   newEveningSchema,
   type BarEvening,
+  type EveningCheckout,
   type EveningOpeningOptions,
   type NewEvening,
 } from '@ardoise/types';
 import type { AssociationContext } from '../../association-context/association-context.js';
 import { CurrentContext, RequireRoles } from '../../association-context/decorators.js';
+import { GetEveningCheckout } from '../application/get-evening-checkout.use-case.js';
 import { GetEveningOpeningOptions } from '../application/get-evening-opening-options.use-case.js';
 import { ListOpenEvenings } from '../application/list-open-evenings.use-case.js';
 import { OpenEvening } from '../application/open-evening.use-case.js';
@@ -22,16 +27,20 @@ import {
   CashAccountInUseError,
   DefaultProjectMissingError,
   EveningCashAccountNotFoundError,
+  EveningNotFoundError,
   EveningProjectNotFoundError,
   type Evening,
 } from '../domain/evening.js';
 import { SaleItemInactiveError, SaleItemNotFoundError } from '../domain/sale-item.js';
+
+const idPipe = new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND });
 
 @Controller('evenings')
 export class EveningsController {
   constructor(
     private readonly listOpenEvenings: ListOpenEvenings,
     private readonly getOpeningOptions: GetEveningOpeningOptions,
+    private readonly getCheckout: GetEveningCheckout,
     private readonly openEvening: OpenEvening,
   ) {}
 
@@ -46,6 +55,18 @@ export class EveningsController {
   @RequireRoles('STOCK_MANAGER')
   openingOptions(@CurrentContext() context: AssociationContext): Promise<EveningOpeningOptions> {
     return this.getOpeningOptions.execute(context.associationId);
+  }
+
+  @Get(':eveningId/checkout')
+  @RequireRoles('STOCK_MANAGER', 'BARTENDER')
+  async checkout(
+    @CurrentContext() context: AssociationContext,
+    @Param('eveningId', idPipe) eveningId: string,
+  ): Promise<EveningCheckout> {
+    const { menu, ...evening } = await rethrowAsHttp(
+      this.getCheckout.execute(context.associationId, eveningId),
+    );
+    return { ...toBarEvening(evening), menu };
   }
 
   @Post()
@@ -73,6 +94,7 @@ async function rethrowAsHttp<T>(operation: Promise<T>): Promise<T> {
     return await operation;
   } catch (error) {
     if (
+      error instanceof EveningNotFoundError ||
       error instanceof EveningProjectNotFoundError ||
       error instanceof EveningCashAccountNotFoundError ||
       error instanceof SaleItemNotFoundError
