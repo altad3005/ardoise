@@ -36,10 +36,13 @@ model Product {
 }
 
 model AssociationProduct {
-  associationId String  @map("association_id") @db.Uuid
-  productId     String  @map("product_id") @db.Uuid
-  isActive      Boolean @map("is_active")
-  product       Product @relation(fields: [productId], references: [id])
+  associationId        String          @map("association_id") @db.Uuid
+  productId            String          @map("product_id") @db.Uuid
+  isActive             Boolean         @map("is_active")
+  currentStock         Decimal         @default(0) @map("current_stock") @db.Decimal(14, 4)
+  averageUnitCostCents Decimal?        @map("average_unit_cost_cents") @db.Decimal(14, 4)
+  product              Product         @relation(fields: [productId], references: [id])
+  stockMovements       StockMovement[]
 
   @@id([associationId, productId])
   @@map("association_products")
@@ -71,6 +74,7 @@ model SaleItem {
   menuPosition     Int?              @map("menu_position")
   product          Product?          @relation(fields: [productId], references: [id], onDelete: Restrict)
   eveningMenuItems EveningMenuItem[]
+  saleLines        SaleLine[]
 
   @@unique([associationId, menuPosition])
   @@index([associationId])
@@ -98,6 +102,7 @@ model Evening {
   status            EveningStatus
   openedAt          DateTime          @map("opened_at") @db.Timestamptz(3)
   menuItems         EveningMenuItem[]
+  sales             Sale[]
 
   @@index([associationId, status])
   @@map("evenings")
@@ -116,6 +121,67 @@ model EveningMenuItem {
   @@unique([eveningId, position])
   @@index([saleItemId])
   @@map("evening_menu_items")
+  @@schema("bar")
+}
+
+enum PaymentStatus {
+  PAID
+  TAB
+
+  @@schema("bar")
+}
+
+model Sale {
+  id            String        @id @db.Uuid
+  eveningId     String        @map("evening_id") @db.Uuid
+  bartenderId   String        @map("bartender_id") @db.Uuid
+  confirmedAt   DateTime      @map("confirmed_at") @db.Timestamptz(3)
+  paymentStatus PaymentStatus @map("payment_status")
+  evening       Evening       @relation(fields: [eveningId], references: [id], onDelete: Restrict)
+  lines         SaleLine[]
+
+  @@index([eveningId])
+  @@map("sales")
+  @@schema("bar")
+}
+
+model SaleLine {
+  id             String   @id @db.Uuid
+  saleId         String   @map("sale_id") @db.Uuid
+  saleItemId     String   @map("sale_item_id") @db.Uuid
+  quantity       Int
+  unitPriceCents Int      @map("unit_price_cents")
+  sale           Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  saleItem       SaleItem @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+
+  @@unique([saleId, saleItemId])
+  @@index([saleItemId])
+  @@map("sale_lines")
+  @@schema("bar")
+}
+
+enum StockMovementType {
+  SALE
+
+  @@schema("bar")
+}
+
+// "sourceId" points to the record that caused the movement: a sale line when the type is SALE.
+model StockMovement {
+  id                 String             @id @db.Uuid
+  associationId      String             @map("association_id") @db.Uuid
+  productId          String             @map("product_id") @db.Uuid
+  type               StockMovementType
+  quantity           Decimal            @db.Decimal(14, 4)
+  unitCostCents      Decimal?           @map("unit_cost_cents") @db.Decimal(14, 4)
+  sourceId           String             @map("source_id") @db.Uuid
+  authorId           String             @map("author_id") @db.Uuid
+  occurredAt         DateTime           @map("occurred_at") @db.Timestamptz(3)
+  associationProduct AssociationProduct @relation(fields: [associationId, productId], references: [associationId, productId], onDelete: Restrict)
+
+  @@index([associationId, productId])
+  @@index([sourceId])
+  @@map("stock_movements")
   @@schema("bar")
 }
 

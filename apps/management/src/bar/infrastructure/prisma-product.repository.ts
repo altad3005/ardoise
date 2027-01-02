@@ -113,6 +113,13 @@ function visibleTo(associationId: string) {
 function toProductForAssociation({
   associationProducts,
   ...product
-}: Product & { associationProducts: { isActive: boolean }[] }): ProductForAssociation {
-  return { ...product, isActive: associationProducts[0]?.isActive ?? false };
+}: Product & {
+  associationProducts: { isActive: boolean; currentStock: Prisma.Decimal }[];
+}): ProductForAssociation {
+  const [associationProduct] = associationProducts;
+  return {
+    ...product,
+    isActive: associationProduct?.isActive ?? false,
+    hasNegativeStock: associationProduct?.currentStock.isNegative() ?? false,
+  };
 }

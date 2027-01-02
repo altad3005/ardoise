@@ -12,6 +12,7 @@ import { AppModule } from '../src/app.module.js';
 import { AssociationContextSource } from '../src/association-context/association-context.source.js';
 import { DEMO_ASSOCIATION_ID } from '../src/association-context/demo-association-context.source.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { clearEvenings } from './clear-evenings.js';
 
 const JUPILER = 'c0000000-0000-4000-8000-000000000001';
 const UNKNOWN_PRODUCT = 'c0000000-0000-4000-8000-000000000099';
@@ -39,7 +40,7 @@ describe('Catalogue products', () => {
   });
 
   beforeEach(async () => {
-    await prisma.evening.deleteMany();
+    await clearEvenings(prisma);
     await prisma.saleItem.deleteMany();
     await prisma.associationProduct.deleteMany();
     await prisma.product.deleteMany({ where: { associationId: { not: null } } });
@@ -62,6 +63,7 @@ describe('Catalogue products', () => {
       stockUnit: 'bouteille',
       isShared: true,
       isActive: false,
+      hasNegativeStock: false,
     });
     expect(products.every((product) => !product.isActive)).toBe(true);
   });
@@ -124,6 +126,7 @@ describe('Catalogue products', () => {
       stockUnit: 'sachet',
       isShared: false,
       isActive: true,
+      hasNegativeStock: false,
     });
     expect((await listProducts()).find((product) => product.id === created.id)).toEqual(created);
     const saleItem = await prisma.saleItem.findFirstOrThrow({ where: { productId: created.id } });

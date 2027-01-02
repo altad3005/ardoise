@@ -149,6 +149,7 @@ describe('CreateProduct', () => {
       category: 'SOFT_DRINK',
       stockUnit: 'sachet',
       isActive: true,
+      hasNegativeStock: false,
     });
     expect(products.saleItems).toEqual([
       {

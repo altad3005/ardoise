@@ -21,6 +21,7 @@ import { DEMO_ASSOCIATION_ID } from '../src/association-context/demo-association
 import { CashAccountInUseError } from '../src/bar/domain/evening.js';
 import { EveningRepository } from '../src/bar/domain/evening.repository.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { clearEvenings } from './clear-evenings.js';
 
 const UNKNOWN_ID = 'f0000000-0000-4000-8000-000000000099';
 
@@ -52,7 +53,7 @@ describe('Evenings', () => {
       });
 
   const clearData = async () => {
-    await prisma.evening.deleteMany();
+    await clearEvenings(prisma);
     await prisma.saleItem.deleteMany();
     await prisma.treasurySettings.deleteMany();
     await prisma.project.deleteMany();

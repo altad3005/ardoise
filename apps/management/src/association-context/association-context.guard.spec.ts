@@ -29,6 +29,7 @@ class FixedContextSource extends AssociationContextSource {
 
 const contextWith = (roles: AssociationContext['roles']): AssociationContext => ({
   associationId: 'a55c1a7e-0000-4000-8000-000000000001',
+  userId: 'b1000000-0000-4000-8000-000000000001',
   roles,
 });
 

@@ -100,6 +100,7 @@ export class InMemoryProductRepository extends ProductRepository {
     return {
       ...product,
       isActive: this.findActivation(associationId, product.id)?.isActive ?? false,
+      hasNegativeStock: false,
     };
   }
 }
