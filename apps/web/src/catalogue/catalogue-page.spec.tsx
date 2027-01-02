@@ -1,5 +1,5 @@
 import type { CatalogueProduct } from '@ardoise/types';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, renderWithQueryClient, stubFetch } from '../test-utils.tsx';
@@ -12,6 +12,7 @@ const jupiler: CatalogueProduct = {
   stockUnit: 'bouteille',
   isShared: true,
   isActive: true,
+  hasNegativeStock: false,
 };
 
 const duvel: CatalogueProduct = {
@@ -21,6 +22,7 @@ const duvel: CatalogueProduct = {
   stockUnit: 'bouteille',
   isShared: true,
   isActive: false,
+  hasNegativeStock: false,
 };
 
 const stubCatalogueApi = (products: CatalogueProduct[]) =>
@@ -31,6 +33,19 @@ afterEach(() => {
 });
 
 describe('Catalogue page', () => {
+  it('flags only the products whose stock is negative', async () => {
+    stubCatalogueApi([
+      { ...jupiler, hasNegativeStock: true },
+      { ...duvel, isActive: true },
+    ]);
+    renderWithQueryClient(<CataloguePage />);
+
+    const rows = await screen.findAllByRole('listitem');
+    const flaggedRows = rows.filter((row) => within(row).queryByText('Stock négatif'));
+    expect(flaggedRows).toHaveLength(1);
+    expect(flaggedRows[0]).toHaveTextContent('Jupiler 25 cl');
+  });
+
   it('opens and closes the panel of a product', async () => {
     stubFetch((url) => jsonResponse(url.endsWith('/products') ? [jupiler] : []));
     renderWithQueryClient(<CataloguePage />);

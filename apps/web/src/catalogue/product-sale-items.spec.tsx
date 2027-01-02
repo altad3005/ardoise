@@ -12,6 +12,7 @@ const ricard: CatalogueProduct = {
   stockUnit: 'bouteille',
   isShared: true,
   isActive: true,
+  hasNegativeStock: false,
 };
 
 const glass: CatalogueSaleItem = {

@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import { formatPrice } from '../forms/number-format.ts';
+import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { orderTotalCents, type OrderLine } from './order.ts';
 
@@ -8,9 +9,20 @@ interface OrderPanelProps {
   onAdd: (saleItemId: string) => void;
   onRemove: (saleItemId: string) => void;
   onClear: () => void;
+  onConfirm: () => void;
+  isConfirming: boolean;
+  errorMessage: string | null;
 }
 
-export function OrderPanel({ lines, onAdd, onRemove, onClear }: OrderPanelProps) {
+export function OrderPanel({
+  lines,
+  onAdd,
+  onRemove,
+  onClear,
+  onConfirm,
+  isConfirming,
+  errorMessage,
+}: OrderPanelProps) {
   return (
     <section aria-labelledby="order-title" className="flex min-h-0 flex-1 flex-col">
       <h2
@@ -42,6 +54,16 @@ export function OrderPanel({ lines, onAdd, onRemove, onClear }: OrderPanelProps)
             {formatPrice(orderTotalCents(lines))}
           </output>
         </p>
+        {errorMessage && <Alert>{errorMessage}</Alert>}
+        <button
+          type="button"
+          disabled={lines.length === 0 || isConfirming}
+          aria-busy={isConfirming || undefined}
+          onClick={onConfirm}
+          className="min-h-15 touch-manipulation rounded-xl bg-success px-4 text-lg font-bold text-page disabled:opacity-60"
+        >
+          Encaisser
+        </button>
         <Button variant="ghost" disabled={lines.length === 0} onClick={onClear}>
           Vider la commande
         </Button>
