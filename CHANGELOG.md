@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.15.0](https://github.com/altad3005/ardoise/compare/ardoise-v0.14.0...ardoise-v0.15.0) (2027-01-02)
+
+
+### Features
+
+* let associations remove any purchase packaging ([01ccffa](https://github.com/altad3005/ardoise/commit/01ccffaed8209e09fbc0840d6691e37883319d77))
+* **management:** add evening opening use cases ([0e88bfc](https://github.com/altad3005/ardoise/commit/0e88bfcf443a6e4010a5de2c49d349dda71342ab))
+* **management:** confirm a sale and take its products out of stock ([dbdd1fb](https://github.com/altad3005/ardoise/commit/dbdd1fb6c04d7a1d7bd320052da6080bdf1057f6))
+* **management:** expose evening funding through the treasury facade ([35ea86b](https://github.com/altad3005/ardoise/commit/35ea86bed40e55e21adcea21df0f555439c857cb))
+* **management:** expose evenings over HTTP ([ce7295f](https://github.com/altad3005/ardoise/commit/ce7295f112dbc759f0a41493c9b77edd5d87a1bb))
+* **management:** expose the checkout of an open evening ([daf5cbd](https://github.com/altad3005/ardoise/commit/daf5cbda10cde31877b3741cefb08270de467ac7))
+* **management:** restrict purchase packagings to known formats ([0f23315](https://github.com/altad3005/ardoise/commit/0f23315e91d4d20aab26d14f7a242e4f596c2b24))
+* **types:** add evening checkout schemas ([5eabb9c](https://github.com/altad3005/ardoise/commit/5eabb9cefbb748e50a00778c80f708d7a7214915))
+* **types:** add evening schemas ([5262bd1](https://github.com/altad3005/ardoise/commit/5262bd1596633259c0a7e0546ae8a808524af5e2))
+* **types:** add sale schemas ([b8c8351](https://github.com/altad3005/ardoise/commit/b8c83515441b6915f556e44d8fc5a5f938286bb0))
+* **web:** compose an order at the checkout ([e39dcb6](https://github.com/altad3005/ardoise/commit/e39dcb67bafe7da5586b9450abe7223b103d7947))
+* **web:** confirm a sale and flag negative stocks ([8ae2b7a](https://github.com/altad3005/ardoise/commit/8ae2b7a3776b111f84979a5049bfa7adb10ad7ff))
+* **web:** open an evening ([7cb739d](https://github.com/altad3005/ardoise/commit/7cb739dc9950d42d5dca8563c7b10c51e4fb91fd))
+* **web:** pick a purchase packaging from a list ([9565e25](https://github.com/altad3005/ardoise/commit/9565e255ae7f6a8227168fdc0c3da6a601f21ba8))
+* **web:** remove the shared badge from purchase packagings ([0424d62](https://github.com/altad3005/ardoise/commit/0424d629aa888a5a20114f938804a7e54ce303da))
+
+
+### Bug Fixes
+
+* **web:** keep badges on a single line ([a9a01b7](https://github.com/altad3005/ardoise/commit/a9a01b7296c80ee2d234eb0639635bd753aa4ac1))
+
 ## [0.14.0](https://github.com/altad3005/ardoise/compare/ardoise-v0.13.0...ardoise-v0.14.0) (2026-12-10)
 
 
