@@ -194,6 +194,7 @@ function CategorySection({
                     ) : (
                       <Badge tone="accent">propre à l'association</Badge>
                     )}
+                    {product.hasNegativeStock && <Badge tone="danger">Stock négatif</Badge>}
                   </p>
                 </div>
                 <EditButton

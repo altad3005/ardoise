@@ -3,10 +3,13 @@ import {
   eveningListSchema,
   eveningOpeningOptionsSchema,
   eveningSchema,
+  saleSchema,
   type BarEvening,
+  type BarSale,
   type EveningCheckout,
   type EveningOpeningOptions,
   type NewEvening,
+  type NewSale,
 } from '@ardoise/types';
 import { ApiError } from './api-error.ts';
 
@@ -25,13 +28,19 @@ export async function fetchEveningCheckout(eveningId: string): Promise<EveningCh
 }
 
 export async function openEvening(newEvening: NewEvening): Promise<BarEvening> {
-  return eveningSchema.parse(
-    await requestJson(eveningsUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newEvening),
-    }),
-  );
+  return eveningSchema.parse(await postJson(eveningsUrl, newEvening));
+}
+
+export async function confirmSale(eveningId: string, newSale: NewSale): Promise<BarSale> {
+  return saleSchema.parse(await postJson(`${eveningsUrl}/${eveningId}/sales`, newSale));
+}
+
+function postJson(url: string, body: object): Promise<unknown> {
+  return requestJson(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 async function requestJson(url: string, init?: RequestInit): Promise<unknown> {

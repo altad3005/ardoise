@@ -17,6 +17,7 @@ const jupiler: CatalogueProduct = {
   stockUnit: 'bouteille',
   isShared: true,
   isActive: true,
+  hasNegativeStock: false,
 };
 
 const smallCrate: PurchasePackaging = {
