@@ -1,7 +1,7 @@
 import type { BarEvening } from '@ardoise/types';
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { jsonResponse, renderWithQueryClient, stubFetch } from '../test-utils.tsx';
+import { jsonResponse, renderWithRouter, stubFetch } from '../test-utils.tsx';
 import { OpenEvenings } from './open-evenings.tsx';
 
 const evening: BarEvening = {
@@ -22,23 +22,26 @@ afterEach(() => {
 describe('OpenEvenings', () => {
   it('lists the open evenings with their cash float', async () => {
     stubFetch(() => jsonResponse([evening]));
-    renderWithQueryClient(<OpenEvenings />);
+    renderWithRouter(<OpenEvenings />);
 
     const list = await screen.findByRole('list', { name: 'Soirées ouvertes' });
     expect(within(list).getByText('Bar du vendredi')).toBeInTheDocument();
     expect(within(list).getByText(/fond de caisse 50,00/)).toBeInTheDocument();
+    expect(
+      within(list).getByRole('link', { name: 'Ouvrir la caisse de Bar du vendredi' }),
+    ).toHaveAttribute('href', `/soirees/${evening.id}/caisse`);
   });
 
   it('says when no evening is open', async () => {
     stubFetch(() => jsonResponse([]));
-    renderWithQueryClient(<OpenEvenings />);
+    renderWithRouter(<OpenEvenings />);
 
     expect(await screen.findByText('Aucune soirée ouverte')).toBeInTheDocument();
   });
 
   it('shows an error when the evenings cannot be loaded', async () => {
     stubFetch(() => jsonResponse({}, 500));
-    renderWithQueryClient(<OpenEvenings />);
+    renderWithRouter(<OpenEvenings />);
 
     expect(await screen.findByText(/Impossible de charger les soirées/)).toBeInTheDocument();
   });

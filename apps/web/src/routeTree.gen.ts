@@ -19,6 +19,7 @@ import { Route as AppOuvrirSoireeRouteImport } from './routes/_app/ouvrir-soiree
 import { Route as AppParametrageRouteImport } from './routes/_app/parametrage'
 import { Route as AppProjetsRouteImport } from './routes/_app/projets'
 import { Route as PublicRegisterRouteImport } from './routes/_public/register'
+import { Route as SoireesEveningIdCaisseRouteImport } from './routes/soirees.$eveningId.caisse'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -68,6 +69,11 @@ const PublicRegisterRoute = PublicRegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => PublicRoute,
 } as any)
+const SoireesEveningIdCaisseRoute = SoireesEveningIdCaisseRouteImport.update({
+  id: '/soirees/$eveningId/caisse',
+  path: '/soirees/$eveningId/caisse',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/parametrage': typeof AppParametrageRoute
   '/projets': typeof AppProjetsRoute
   '/register': typeof PublicRegisterRoute
+  '/soirees/$eveningId/caisse': typeof SoireesEveningIdCaisseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/parametrage': typeof AppParametrageRoute
   '/projets': typeof AppProjetsRoute
   '/register': typeof PublicRegisterRoute
+  '/soirees/$eveningId/caisse': typeof SoireesEveningIdCaisseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_app/projets': typeof AppProjetsRoute
   '/_public/register': typeof PublicRegisterRoute
   '/_app/': typeof AppIndexRoute
+  '/soirees/$eveningId/caisse': typeof SoireesEveningIdCaisseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/parametrage'
     | '/projets'
     | '/register'
+    | '/soirees/$eveningId/caisse'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/parametrage'
     | '/projets'
     | '/register'
+    | '/soirees/$eveningId/caisse'
   id:
     | '__root__'
     | '/_app'
@@ -135,11 +146,13 @@ export interface FileRouteTypes {
     | '/_app/projets'
     | '/_public/register'
     | '/_app/'
+    | '/soirees/$eveningId/caisse'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   PublicRoute: typeof PublicRouteWithChildren
+  SoireesEveningIdCaisseRoute: typeof SoireesEveningIdCaisseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicRegisterRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/soirees/$eveningId/caisse': {
+      id: '/soirees/$eveningId/caisse'
+      path: '/soirees/$eveningId/caisse'
+      fullPath: '/soirees/$eveningId/caisse'
+      preLoaderRoute: typeof SoireesEveningIdCaisseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -253,6 +273,7 @@ const PublicRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   PublicRoute: PublicRouteWithChildren,
+  SoireesEveningIdCaisseRoute: SoireesEveningIdCaisseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  RouterContextProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';
@@ -6,6 +12,14 @@ import { vi } from 'vitest';
 export function renderWithQueryClient(element: ReactElement): void {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={queryClient}>{element}</QueryClientProvider>);
+}
+
+export function renderWithRouter(element: ReactElement): void {
+  const router = createRouter({
+    routeTree: createRootRoute(),
+    history: createMemoryHistory(),
+  });
+  renderWithQueryClient(<RouterContextProvider router={router}>{element}</RouterContextProvider>);
 }
 
 export function stubFetch(respond: (url: string, init?: RequestInit) => Response) {

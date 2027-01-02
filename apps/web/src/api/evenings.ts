@@ -1,8 +1,10 @@
 import {
+  eveningCheckoutSchema,
   eveningListSchema,
   eveningOpeningOptionsSchema,
   eveningSchema,
   type BarEvening,
+  type EveningCheckout,
   type EveningOpeningOptions,
   type NewEvening,
 } from '@ardoise/types';
@@ -16,6 +18,10 @@ export async function fetchOpenEvenings(): Promise<BarEvening[]> {
 
 export async function fetchEveningOpeningOptions(): Promise<EveningOpeningOptions> {
   return eveningOpeningOptionsSchema.parse(await requestJson(`${eveningsUrl}/opening-options`));
+}
+
+export async function fetchEveningCheckout(eveningId: string): Promise<EveningCheckout> {
+  return eveningCheckoutSchema.parse(await requestJson(`${eveningsUrl}/${eveningId}/checkout`));
 }
 
 export async function openEvening(newEvening: NewEvening): Promise<BarEvening> {
