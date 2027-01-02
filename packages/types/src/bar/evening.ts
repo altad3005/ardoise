@@ -46,6 +46,14 @@ export type BarEvening = z.infer<typeof eveningSchema>;
 
 export const eveningListSchema = z.array(eveningSchema);
 
+export const checkoutItemSchema = eveningMenuItemSchema.extend({ name: z.string() });
+
+export type CheckoutItem = z.infer<typeof checkoutItemSchema>;
+
+export const eveningCheckoutSchema = eveningSchema.extend({ menu: z.array(checkoutItemSchema) });
+
+export type EveningCheckout = z.infer<typeof eveningCheckoutSchema>;
+
 export const eveningOpeningOptionsSchema = z.object({
   projects: z.array(z.object({ id: idSchema, name: z.string() })),
   cashAccounts: z.array(z.object({ id: idSchema, name: z.string(), isAvailable: z.boolean() })),
