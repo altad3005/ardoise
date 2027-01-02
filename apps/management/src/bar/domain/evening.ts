@@ -1,4 +1,4 @@
-import type { EveningStatus } from '@ardoise/types';
+import type { CheckoutItem, EveningStatus } from '@ardoise/types';
 
 export interface Evening {
   id: string;
@@ -10,6 +10,16 @@ export interface Evening {
   openingFloatCents: number;
   status: EveningStatus;
   openedAt: Date;
+}
+
+export interface EveningWithMenu extends Evening {
+  menu: CheckoutItem[];
+}
+
+export class EveningNotFoundError extends Error {
+  constructor() {
+    super('Open evening not found');
+  }
 }
 
 export class DefaultProjectMissingError extends Error {

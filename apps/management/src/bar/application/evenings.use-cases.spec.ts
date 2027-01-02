@@ -5,6 +5,7 @@ import {
   CashAccountInUseError,
   DefaultProjectMissingError,
   EveningCashAccountNotFoundError,
+  EveningNotFoundError,
   EveningProjectNotFoundError,
   type Evening,
 } from '../domain/evening.js';
@@ -15,6 +16,7 @@ import {
 } from '../domain/sale-item.js';
 import { InMemoryEveningRepository } from '../infrastructure/in-memory-evening.repository.js';
 import { InMemorySaleItemRepository } from '../infrastructure/in-memory-sale-item.repository.js';
+import { GetEveningCheckout } from './get-evening-checkout.use-case.js';
 import { GetEveningOpeningOptions } from './get-evening-opening-options.use-case.js';
 import { ListOpenEvenings } from './list-open-evenings.use-case.js';
 import { OpenEvening } from './open-evening.use-case.js';
@@ -161,6 +163,31 @@ describe('ListOpenEvenings', () => {
     const repository = new InMemoryEveningRepository([open, closed, foreign]);
 
     expect(await new ListOpenEvenings(repository).execute(associationId)).toEqual([open]);
+  });
+});
+
+describe('GetEveningCheckout', () => {
+  it('gives the evening with its named menu and evening prices', async () => {
+    evenings = new InMemoryEveningRepository([], [beer]);
+    const evening = await openEvening();
+
+    expect(await new GetEveningCheckout(evenings).execute(associationId, evening.id)).toEqual({
+      ...evening,
+      menu: [{ saleItemId: beer.id, name: 'Jupiler 25 cl', priceCents: 200 }],
+    });
+  });
+
+  it.each([
+    ['a closed evening', { status: 'CLOSED' as const }],
+    ['the evening of another association', { associationId: otherAssociationId }],
+    ['an unknown evening', { id: unknownId }],
+  ])('rejects %s', async (_case, changes) => {
+    const evening = await openEvening();
+    const repository = new InMemoryEveningRepository([{ ...evening, ...changes }]);
+
+    await expect(
+      new GetEveningCheckout(repository).execute(associationId, evening.id),
+    ).rejects.toBeInstanceOf(EveningNotFoundError);
   });
 });
 
