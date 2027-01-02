@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { AssociationContextSource } from '../src/association-context/association-context.source.js';
 import { DEMO_ASSOCIATION_ID } from '../src/association-context/demo-association-context.source.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { clearEvenings } from './clear-evenings.js';
 
 const UNKNOWN_SALE_ITEM = 'e0000000-0000-4000-8000-000000000099';
 
@@ -34,7 +35,7 @@ describe('Checkout menu', () => {
   });
 
   beforeEach(async () => {
-    await prisma.evening.deleteMany();
+    await clearEvenings(prisma);
     await prisma.saleItem.deleteMany();
     entryTicket = await createStockless('Entrée soirée');
     brunchTicket = await createStockless('Ticket brunch');

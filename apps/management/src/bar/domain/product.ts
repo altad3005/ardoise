@@ -10,6 +10,7 @@ export interface Product {
 
 export interface ProductForAssociation extends Product {
   isActive: boolean;
+  hasNegativeStock: boolean;
 }
 
 export class ProductNameAlreadyUsedError extends Error {

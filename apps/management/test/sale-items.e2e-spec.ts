@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { AssociationContextSource } from '../src/association-context/association-context.source.js';
 import { DEMO_ASSOCIATION_ID } from '../src/association-context/demo-association-context.source.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { clearEvenings } from './clear-evenings.js';
 
 const RICARD = 'c0000000-0000-4000-8000-000000000017';
 const VODKA = 'c0000000-0000-4000-8000-000000000019';
@@ -36,7 +37,7 @@ describe('Sale items', () => {
   });
 
   beforeEach(async () => {
-    await prisma.evening.deleteMany();
+    await clearEvenings(prisma);
     await prisma.saleItem.deleteMany();
     await prisma.associationProduct.deleteMany();
     await request(server()).put(`/products/${RICARD}/activation`);

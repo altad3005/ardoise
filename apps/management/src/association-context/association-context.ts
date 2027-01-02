@@ -3,6 +3,7 @@ import type { Request } from 'express';
 
 export interface AssociationContext {
   associationId: string;
+  userId: string;
   roles: readonly Role[];
 }
 

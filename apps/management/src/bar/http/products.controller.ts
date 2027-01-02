@@ -56,6 +56,7 @@ export class ProductsController {
         stockUnit: product.stockUnit,
         isShared: false,
         isActive: true,
+        hasNegativeStock: false,
       };
     } catch (error) {
       if (error instanceof ProductNameAlreadyUsedError) {

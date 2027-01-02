@@ -26,6 +26,7 @@ export const productSchema = z.object({
   stockUnit: z.string(),
   isShared: z.boolean(),
   isActive: z.boolean(),
+  hasNegativeStock: z.boolean(),
 });
 
 export type CatalogueProduct = z.infer<typeof productSchema>;
